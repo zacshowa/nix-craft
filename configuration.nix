@@ -41,6 +41,7 @@
     # tmux for connectiong to server console
     tmux
   ];
+
   # Set the default editor to helix :)
   environment.variables.EDITOR = "helix";
 
