@@ -68,8 +68,7 @@
 
         # Define fabric server package, so we can use distant horizons.
         # Note to future readers: Because we don't select a version here currently, rebuilds of this flake could update the servers version
-        # TODO to self: Pin the server version to the distant horizons url, or find a way to load the mod version that would be compatible with the server.
-        package = pkgs.fabricServers.fabric;
+        package = pkgs.fabricServers.fabric-1_21_11;
 
         #Install DistantHorizons on the server.         
         symlinks = {
