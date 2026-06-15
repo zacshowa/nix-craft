@@ -45,7 +45,6 @@
   environment.variables.EDITOR = "helix";
 
   # BEGIN DEFAULT LXC CONFIG
-  # TODO: determine if ssh is needed here later, I want this to be secure and publsihable on github.
   nix.settings = {
     sandbox = false;
     experimental-features = [ "nix-command" "flakes" ];
