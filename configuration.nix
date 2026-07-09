@@ -13,8 +13,8 @@
   users.users.redactedServerUser = {
     isNormalUser = true;
     home = "/redacted/server-user/path";
-    description = "Barebones user for running the server process"; # TODO: This is currently unused, but I want to fix this in the future.  
     openssh.authorizedKeys.keys = ["redacted" ];
+    description = "Barebones user for running the server";  
   };
 
   users.users.redactedAdminUser = {
@@ -26,7 +26,7 @@
   };
   
   # Set allowUnfree to true to allow download of vanilla server from nix-minecraft flake
-  # See if we can remove this at some point?
+  # I should see if I can remove this at some point.
   nixpkgs.config.allowUnfree = true;
   
   environment.systemPackages = with pkgs; [
@@ -38,14 +38,14 @@
     # Install wget
     wget
 
-    # tmux for connectiong to server console
+    # tmux for connecting to server console
     tmux
   ];
-
   # Set the default editor to helix :)
   environment.variables.EDITOR = "helix";
 
   # BEGIN DEFAULT LXC CONFIG
+  
   nix.settings = {
     sandbox = false;
     experimental-features = [ "nix-command" "flakes" ];
@@ -66,15 +66,22 @@
         # Enable server and expose it to internet
         enable = true;
         openFirewall = true;  
-
+        # Define JVM opts to give the server a specific amount of ram.
+        # Currently, the server has access to 16 gb of memory on the host.
+        # I'm going to give the server 14 GB to leave some headroom for administration tasks.
+        # You never know when a log file will be very long, and your editor might need some memory to open it :)
+        jvmOpts = "-Xmx10G -Xms10G";
         # Define fabric server package, so we can use distant horizons.
-        # Note to future readers: Because we don't select a version here currently, rebuilds of this flake could update the servers version
-        package = pkgs.fabricServers.fabric-1_21_11;
+        package = pkgs.fabricServers.fabric-26_2.override {
+          loaderVersion = "0.19.3";
+          jre_headless = pkgs.openjdk25;
+        };
 
         #Install DistantHorizons on the server.         
         symlinks = {
           "mods" = pkgs.linkFarmFromDrvs "mods" (builtins.attrValues{
-            DistantHorizons = pkgs.fetchurl { url = "https://cdn.modrinth.com/data/uCdwusMi/versions/GT3Bm3GN/DistantHorizons-2.4.5-b-1.21.11-fabric-neoforge.jar"; sha512 = "3hnbwfpqawp6z5brlwxvwfv3iinrs0rsmqs0mdr63ffp23w8lxg22z7inpm764pr6rna6zgpfr5x8gi4vkwns2176vm9xgnq7x77xm9"; };
+            DistantHorizons = pkgs.fetchurl { url = "https://cdn.modrinth.com/data/uCdwusMi/versions/IguX0jEa/DistantHorizons-3.1.2-b-26.2-fabric-neoforge.jar"; sha512 = "3bd9c7093f2589fdbbc521d67e98f160ccd6d5fc538a2d83146039f944c8ee648f1057d1c3c3cb44be1d759e5eab7b062dfc934443b34489f9695dff83c08511"; };
+            SparkProfiler = pkgs.fetchurl { url = "https://cdn.modrinth.com/data/l6YH9Als/versions/iYFOl6lQ/spark-1.10.173-fabric.jar"; sha512 = "1dcbf2b76ceacf07523afaeaf63d3625b0318077cc6ce588bb701aea4a494bc2a5179fd2ca5aeda9513c6a2248c2ec590387e8aec6ac9fd8e3d01760bbc3dbfb"; };
           });
         };
         
@@ -83,16 +90,26 @@
           gamemode = "survival";
           difficulty = "hard";
           enable-rcon = false;
-          # server-port = 1989; # Tried to set port here, it didn't work, returning to default.
+          # server-port = 1989; # Tried to set port here, it didn't work. I'm returning it to default for now and, will open issue to remember.
           white-list = true;
           max-players = 16;
           level-name = "fishingVillage";
           view-distance = 16;
           motd = "Powered by NixOS!";
         };
+
+        # Whitelist of allowed players
         whitelist = {
           redacted = "redacted"
         };
+       # List of server admins
+       operators = {
+         user = {
+           uuid = "example-user-uuid";
+           level = 4;
+           bypassesPlayerLimit = true;
+         };
+       };
       };
     };
   };
@@ -114,10 +131,12 @@
   };
   # Cache DNS lookups to improve performance
   services.resolved = {
-    extraConfig = ''
-      Cache=true
-      CacheFromLocalhost=true
-    '';
+    enable = true;
+    settings.Resolve = {
+        Cache=true;
+        CacheFromLocalhost=true;
+    };
   };
+
   system.stateVersion = "25.05";
 }
