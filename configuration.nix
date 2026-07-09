@@ -1,4 +1,11 @@
-{config, modulesPath, pkgs, lib, inputs, ... }:
+{
+  config,
+  modulesPath,
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 {
   imports = [
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
@@ -7,7 +14,6 @@
   ];
 
   nixpkgs.overlays = [ inputs.nix-minecraft.overlay ];
-
 
   # Define user for running minecraft server
   users.users.redactedServerUser = {
@@ -21,7 +27,10 @@
     isNormalUser = true;
     home = "/redacted/admin-user/path";
     description = "User for administering this server container";
-    extraGroups = [ "wheel" "networkmanager" ];
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+    ];
     openssh.authorizedKeys.keys = ["redacted" ];
   };
   
@@ -48,9 +57,12 @@
   
   nix.settings = {
     sandbox = false;
-    experimental-features = [ "nix-command" "flakes" ];
-   };
-   
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+  };
+
   proxmoxLXC = {
     manageNetwork = false;
     privileged = false;
@@ -65,7 +77,7 @@
       roc-nixcraft = {
         # Enable server and expose it to internet
         enable = true;
-        openFirewall = true;  
+        openFirewall = true;
         # Define JVM opts to give the server a specific amount of ram.
         # Currently, the server has access to 16 gb of memory on the host.
         # I'm going to give the server 14 GB to leave some headroom for administration tasks.
@@ -77,16 +89,24 @@
           jre_headless = pkgs.openjdk25;
         };
 
-        #Install DistantHorizons on the server.         
+        #Install DistantHorizons on the server.
         symlinks = {
-          "mods" = pkgs.linkFarmFromDrvs "mods" (builtins.attrValues{
-            DistantHorizons = pkgs.fetchurl { url = "https://cdn.modrinth.com/data/uCdwusMi/versions/IguX0jEa/DistantHorizons-3.1.2-b-26.2-fabric-neoforge.jar"; sha512 = "3bd9c7093f2589fdbbc521d67e98f160ccd6d5fc538a2d83146039f944c8ee648f1057d1c3c3cb44be1d759e5eab7b062dfc934443b34489f9695dff83c08511"; };
-            SparkProfiler = pkgs.fetchurl { url = "https://cdn.modrinth.com/data/l6YH9Als/versions/iYFOl6lQ/spark-1.10.173-fabric.jar"; sha512 = "1dcbf2b76ceacf07523afaeaf63d3625b0318077cc6ce588bb701aea4a494bc2a5179fd2ca5aeda9513c6a2248c2ec590387e8aec6ac9fd8e3d01760bbc3dbfb"; };
-          });
+          "mods" = pkgs.linkFarmFromDrvs "mods" (
+            builtins.attrValues {
+              DistantHorizons = pkgs.fetchurl {
+                url = "https://cdn.modrinth.com/data/uCdwusMi/versions/IguX0jEa/DistantHorizons-3.1.2-b-26.2-fabric-neoforge.jar";
+                sha512 = "3bd9c7093f2589fdbbc521d67e98f160ccd6d5fc538a2d83146039f944c8ee648f1057d1c3c3cb44be1d759e5eab7b062dfc934443b34489f9695dff83c08511";
+              };
+              SparkProfiler = pkgs.fetchurl {
+                url = "https://cdn.modrinth.com/data/l6YH9Als/versions/iYFOl6lQ/spark-1.10.173-fabric.jar";
+                sha512 = "1dcbf2b76ceacf07523afaeaf63d3625b0318077cc6ce588bb701aea4a494bc2a5179fd2ca5aeda9513c6a2248c2ec590387e8aec6ac9fd8e3d01760bbc3dbfb";
+              };
+            }
+          );
         };
         
         # Set server properties
-        serverProperties ={
+        serverProperties = {
           gamemode = "survival";
           difficulty = "hard";
           enable-rcon = false;
@@ -102,14 +122,13 @@
         whitelist = {
           redacted = "redacted"
         };
-       # List of server admins
-       operators = {
-         user = {
-           uuid = "example-user-uuid";
-           level = 4;
-           bypassesPlayerLimit = true;
-         };
-       };
+
+        # List of server admins
+        operators = {
+            level = 4;
+            bypassesPlayerLimit = true;
+          };
+        };
       };
     };
   };
@@ -123,18 +142,20 @@
     enable = true;
     openFirewall = true;
     settings = {
-        PermitRootLogin = "no";
-        PasswordAuthentication = true;
-        PermitEmptyPasswords = "yes";
-        AllowUsers = [ "redactedServerUser" "redactedAdminUser" ];
+      PermitRootLogin = "no";
+      PasswordAuthentication = true;
+      PermitEmptyPasswords = "yes";
+      AllowUsers = [
+      ];
     };
   };
+
   # Cache DNS lookups to improve performance
   services.resolved = {
     enable = true;
     settings.Resolve = {
-        Cache=true;
-        CacheFromLocalhost=true;
+      Cache = true;
+      CacheFromLocalhost = true;
     };
   };
 
