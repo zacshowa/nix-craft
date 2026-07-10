@@ -95,10 +95,13 @@
         # longer living objects to the Old Generation more rapidly, leading to longer hitches on garbage collections.
         jvmOpts = "-Xmx10G -Xms10G";
         # Define fabric server package, so we can use distant horizons.
-        package = pkgs.fabricServers.fabric-26_2.override {
+        package = pkgs.fabricServers.fabric-26_2.override (old: {
           loaderVersion = "0.19.3";
-          jre_headless = pkgs.openjdk25;
-        };
+          jre_headless =
+            lib.warnIf (lib.versions.major old.jre_headless.version == "25")
+              "Upstream nix-minecraft is now using jdk25 for Fabric servers. This override is now redundant"
+              pkgs.openjdk25;
+        });
 
         #Install DistantHorizons on the server.
         symlinks = {
