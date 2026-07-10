@@ -19,8 +19,10 @@
   users.users.redactedServerUser = {
     isNormalUser = true;
     home = "/redacted/server-user/path";
-    openssh.authorizedKeys.keys = ["redacted" ];
-    description = "Barebones user for running the server";  
+    description = "Barebones user for running the server";
+    openssh.authorizedKeys.keys = [
+      "redacted"
+    ];
   };
 
   users.users.redactedAdminUser = {
@@ -31,13 +33,15 @@
       "wheel"
       "networkmanager"
     ];
-    openssh.authorizedKeys.keys = ["redacted" ];
+    openssh.authorizedKeys.keys = [
+      "redacted"
+    ];
   };
-  
+
   # Set allowUnfree to true to allow download of vanilla server from nix-minecraft flake
   # I should see if I can remove this at some point.
   nixpkgs.config.allowUnfree = true;
-  
+
   environment.systemPackages = with pkgs; [
     # Flakes clone dependencies via git, so it must be installed first.
     git
@@ -54,7 +58,7 @@
   environment.variables.EDITOR = "helix";
 
   # BEGIN DEFAULT LXC CONFIG
-  
+
   nix.settings = {
     sandbox = false;
     experimental-features = [
@@ -78,6 +82,11 @@
         # Enable server and expose it to internet
         enable = true;
         openFirewall = true;
+
+        # Set server user and data dir. For now this is disabled, I'll get it working later.
+        # dataDir = "/redacted/server-user/path";
+        # user = "redactedServerUser";
+
         # Define JVM opts to give the server a specific amount of ram.
         # Currently, the server has access to 16 gb of memory on the host.
         # I'm going to give the server 14 GB to leave some headroom for administration tasks.
@@ -104,7 +113,7 @@
             }
           );
         };
-        
+
         # Set server properties
         serverProperties = {
           gamemode = "survival";
@@ -120,11 +129,13 @@
 
         # Whitelist of allowed players
         whitelist = {
-          redacted = "redacted"
+          user = "example-user-uuid";
         };
 
         # List of server admins
         operators = {
+          user = {
+            uuid = "example-user-uuid";
             level = 4;
             bypassesPlayerLimit = true;
           };
@@ -146,6 +157,8 @@
       PasswordAuthentication = true;
       PermitEmptyPasswords = "yes";
       AllowUsers = [
+        "redactedserveruser"
+        "redactedadminuser"
       ];
     };
   };
