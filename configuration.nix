@@ -89,8 +89,10 @@
 
         # Define JVM opts to give the server a specific amount of ram.
         # Currently, the server has access to 16 gb of memory on the host.
-        # I'm going to give the server 14 GB to leave some headroom for administration tasks.
+        # I'm going to give the server 10 GB to leave some headroom for administration tasks.
         # You never know when a log file will be very long, and your editor might need some memory to open it :)
+        # Apparently it can also be bad to give a server too much memory, as this can cause the garbage collector to promote
+        # longer living objects to the Old Generation more rapidly, leading to longer hitches on garbage collections.
         jvmOpts = "-Xmx10G -Xms10G";
         # Define fabric server package, so we can use distant horizons.
         package = pkgs.fabricServers.fabric-26_2.override {
