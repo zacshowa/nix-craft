@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- v0.2.0 Added spark profiler to the server.
+- v0.2.0 Added warning for JDK version override in nix-minecraft package
 
 ### Changed
- 
+
+- v0.2.0 Updated server minecraft version to 26.2
+- v0.2.0 Changed JVM opts to specify 10 GB of ram for the server process.
 
 ### Removed
 
